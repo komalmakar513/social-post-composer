@@ -1,3 +1,4 @@
+import "./PostComposer.css";
 import { useState, useEffect } from "react";
 import getValidator from "../strategies/ValidationFactory";
 import { saveDraftApi } from "../services/mockApi";
@@ -23,10 +24,12 @@ function PostComposer() {
   }, []);
 
   const validator = getValidator(platform);
-
   const isValid = validator(post);
-
   const remaining = limits[platform] - post.length;
+  const percentage = Math.min(
+    (post.length / limits[platform]) * 100,
+    100
+  );
 
   const saveDraft = async () => {
     if (!isValid) {
@@ -98,99 +101,138 @@ function PostComposer() {
   };
 
   return (
-    <div
-      style={{
-        width: "700px",
-        margin: "30px auto",
-        background: "white",
-        padding: "20px",
-        borderRadius: "10px",
-      }}
-    >
-      <h1>Social Media Post Composer</h1>
+    <div className="container">
 
-      <br />
+      <div className="card">
 
-      <label>Select Platform</label>
+        <h1 className="title">
+          🚀 Social Media Post Composer
+        </h1>
 
-      <br />
-      <br />
+        <div className="field">
 
-      <select
-        value={platform}
-        onChange={(e) => setPlatform(e.target.value)}
-      >
-        <option>Twitter</option>
-        <option>LinkedIn</option>
-        <option>Instagram</option>
-      </select>
+          <label>Select Platform</label>
 
-      <br />
-      <br />
-
-      <textarea
-        rows="8"
-        cols="70"
-        value={post}
-        placeholder="Write your post..."
-        onChange={(e) => setPost(e.target.value)}
-      ></textarea>
-
-      <br />
-      <br />
-
-      <p>
-        Characters : {post.length}/{limits[platform]}
-      </p>
-
-      <p>Remaining : {remaining}</p>
-
-      {!isValid && (
-        <p style={{ color: "red" }}>
-          Character limit exceeded!
-        </p>
-      )}
-
-      <button onClick={saveDraft} disabled={loading}>
-        {loading ? "Saving..." : "Save Draft"}
-      </button>
-
-      <hr />
-
-      <h2>Saved Drafts</h2>
-
-      {drafts.length === 0 ? (
-        <p>No drafts available.</p>
-      ) : (
-        drafts.map((draft) => (
-          <div
-            key={draft.id}
-            style={{
-              border: "1px solid gray",
-              padding: "15px",
-              marginBottom: "15px",
-              borderRadius: "8px",
-            }}
+          <select
+            value={platform}
+            onChange={(e) => setPlatform(e.target.value)}
           >
-            <h3>{draft.platform}</h3>
+            <option>Twitter</option>
+            <option>LinkedIn</option>
+            <option>Instagram</option>
+          </select>
 
-            <p>{draft.post}</p>
+        </div>
 
-            <button onClick={() => editDraft(draft)}>
-              Edit
-            </button>
+        <div className="field">
 
-            <button
-              onClick={() => deleteDraft(draft.id)}
-              style={{ marginLeft: "10px" }}
-            >
-              Delete
-            </button>
+          <label>Write Your Post</label>
+
+          <textarea
+            value={post}
+            placeholder="Share your thoughts..."
+            onChange={(e) => setPost(e.target.value)}
+          ></textarea>
+
+        </div>
+
+        <div className="counter">
+
+          <span>
+            {post.length}/{limits[platform]}
+          </span>
+
+          <span>
+            Remaining : {remaining}
+          </span>
+
+        </div>
+
+        <div className="progress">
+
+          <div
+            className="progress-fill"
+            style={{ width: `${percentage}%` }}
+          ></div>
+
+        </div>
+
+        {!isValid && (
+          <p className="error">
+            Character limit exceeded!
+          </p>
+        )}
+
+        <button
+          className="save-btn"
+          onClick={saveDraft}
+          disabled={loading}
+        >
+          {loading ? "Saving..." : "💾 Save Draft"}
+        </button>
+
+        <h2 className="draft-heading">
+          📂 Saved Drafts
+        </h2>
+                {drafts.length === 0 ? (
+          <div className="empty-state">
+            <h3>No Drafts Yet</h3>
+            <p>Start writing and save your first draft.</p>
           </div>
-        ))
-      )}
+        ) : (
+          drafts.map((draft) => (
+            <div key={draft.id} className="draft-card">
 
-      <ToastContainer />
+              <div className="draft-header">
+
+                <span
+                  className={`badge ${
+                    draft.platform === "Twitter"
+                      ? "twitter"
+                      : draft.platform === "LinkedIn"
+                      ? "linkedin"
+                      : "instagram"
+                  }`}
+                >
+                  {draft.platform}
+                </span>
+
+              </div>
+
+              <p className="draft-text">
+                {draft.post}
+              </p>
+
+              <div className="button-group">
+
+                <button
+                  className="edit-btn"
+                  onClick={() => editDraft(draft)}
+                >
+                  ✏ Edit
+                </button>
+
+                <button
+                  className="delete-btn"
+                  onClick={() => deleteDraft(draft.id)}
+                >
+                  🗑 Delete
+                </button>
+
+              </div>
+
+            </div>
+          ))
+        )}
+
+      </div>
+
+      <ToastContainer
+        position="top-right"
+        autoClose={2500}
+        theme="colored"
+      />
+
     </div>
   );
 }
